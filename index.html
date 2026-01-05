@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plano Bíblico – 365 Dias</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #f2f2f7;
+      margin: 0;
+      padding: 20px;
+      color: #1c1c1e;
+    }
+    .container {
+      max-width: 520px;
+      margin: auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    p.subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #6e6e73;
+      margin-bottom: 22px;
+    }
+    .progress-container {
+      background: #e5e5ea;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 22px;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #0a84ff;
+      transition: width 0.3s;
+    }
+    .progress-text {
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 24px;
+      color: #3a3a3c;
+    }
+    .reading-box {
+      background: #f2f2f7;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .reading-box h2 {
+      font-size: 17px;
+      margin-bottom: 8px;
+      color: #0a84ff;
+    }
+    .reading-box p {
+      font-size: 16px;
+      color: #0a84ff;
+      font-weight: 500;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background: #0a84ff;
+      border: none;
+      color: #ffffff;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    button.secondary {
+      background:#d1d1d6;
+      color:#1c1c1e;
+    }
+    .extra-reading {
+      background: #f2f2f7;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    .extra-reading h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #1c1c1e;
+    }
+    .extra-reading small {
+      color: #6e6e73;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Plano Bíblico – 365 Dias</h1>
+    <p class="subtitle">Um dia de cada vez. Constância vence intensidade.</p>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText"></div>
+
+    <div class="reading-box">
+      <h2>Leitura de hoje</h2>
+      <p id="reading"></p>
+    </div>
+
+    <button id="checkBtn">Concluir leitura de hoje</button>
+    <button id="undoBtn" class="secondary">Voltar um dia</button>
+
+    <div class="extra-reading">
+      <h3>Leitura complementar (meta anual)</h3>
+      <div class="progress-container" style="margin-bottom:8px;">
+        <div class="progress-bar" id="extraProgressBar"></div>
+      </div>
+      <div class="progress-text" id="extraProgressText"></div>
+      <button id="extraCompleteBtn" style="background:#34c759;">Concluir livro do mês</button>
+      <small>Meta: 12 livros fora a Bíblia (1 por mês)</small>
+    </div>
+  </div>
+
+<script>
+const books = [
+  { name: 'Gênesis', chapters: 50 }, { name: 'Êxodo', chapters: 40 }, { name: 'Levítico', chapters: 27 },
+  { name: 'Números', chapters: 36 }, { name: 'Deuteronômio', chapters: 34 }, { name: 'Josué', chapters: 24 },
+  { name: 'Juízes', chapters: 21 }, { name: 'Rute', chapters: 4 }, { name: '1 Samuel', chapters: 31 },
+  { name: '2 Samuel', chapters: 24 }, { name: '1 Reis', chapters: 22 }, { name: '2 Reis', chapters: 25 },
+  { name: '1 Crônicas', chapters: 29 }, { name: '2 Crônicas', chapters: 36 }, { name: 'Esdras', chapters: 10 },
+  { name: 'Neemias', chapters: 13 }, { name: 'Ester', chapters: 10 }, { name: 'Jó', chapters: 42 },
+  { name: 'Salmos', chapters: 150 }, { name: 'Provérbios', chapters: 31 }, { name: 'Eclesiastes', chapters: 12 },
+  { name: 'Cânticos', chapters: 8 }, { name: 'Isaías', chapters: 66 }, { name: 'Jeremias', chapters: 52 },
+  { name: 'Lamentações', chapters: 5 }, { name: 'Ezequiel', chapters: 48 }, { name: 'Daniel', chapters: 12 },
+  { name: 'Oséias', chapters: 14 }, { name: 'Joel', chapters: 3 }, { name: 'Amós', chapters: 9 },
+  { name: 'Obadias', chapters: 1 }, { name: 'Jonas', chapters: 4 }, { name: 'Miquéias', chapters: 7 },
+  { name: 'Naum', chapters: 3 }, { name: 'Habacuque', chapters: 3 }, { name: 'Sofonias', chapters: 3 },
+  { name: 'Ageu', chapters: 2 }, { name: 'Zacarias', chapters: 14 }, { name: 'Malaquias', chapters: 4 },
+  { name: 'Mateus', chapters: 28 }, { name: 'Marcos', chapters: 16 }, { name: 'Lucas', chapters: 24 },
+  { name: 'João', chapters: 21 }, { name: 'Atos', chapters: 28 }, { name: 'Romanos', chapters: 16 },
+  { name: '1 Coríntios', chapters: 16 }, { name: '2 Coríntios', chapters: 13 }, { name: 'Gálatas', chapters: 6 },
+  { name: 'Efésios', chapters: 6 }, { name: 'Filipenses', chapters: 4 }, { name: 'Colossenses', chapters: 4 },
+  { name: '1 Tessalonicenses', chapters: 5 }, { name: '2 Tessalonicenses', chapters: 3 }, { name: '1 Timóteo', chapters: 6 },
+  { name: '2 Timóteo', chapters: 4 }, { name: 'Tito', chapters: 3 }, { name: 'Filemom', chapters: 1 },
+  { name: 'Hebreus', chapters: 13 }, { name: 'Tiago', chapters: 5 }, { name: '1 Pedro', chapters: 5 },
+  { name: '2 Pedro', chapters: 3 }, { name: '1 João', chapters: 5 }, { name: '2 João', chapters: 1 },
+  { name: '3 João', chapters: 1 }, { name: 'Judas', chapters: 1 }, { name: 'Apocalipse', chapters: 22 }
+];
+
+const totalChapters = 1189;
+const totalDays = 365;
+
+let chaptersRead = parseInt(localStorage.getItem('chaptersRead')) || 0;
+let day = parseInt(localStorage.getItem('day')) || 1;
+let bookIndex = parseInt(localStorage.getItem('bookIndex')) || 0;
+let chapterInBook = parseInt(localStorage.getItem('chapterInBook')) || 1;
+
+function chaptersToday() {
+  const book = books[bookIndex];
+  if (!book) return 0;
+  if (book.chapters <= 5) return Math.min(book.chapters - chapterInBook + 1, 5);
+  if (book.chapters <= 20) return 4;
+  return 3;
+}
+
+function getTodayReading() {
+  let remaining = chaptersToday();
+  let result = [];
+  let b = bookIndex;
+  let c = chapterInBook;
+
+  while (remaining > 0 && b < books.length) {
+    const book = books[b];
+    const start = c;
+    const end = Math.min(book.chapters, c + remaining - 1);
+    result.push(`${book.name} ${start}${end > start ? '-' + end : ''}`);
+    remaining -= (end - start + 1);
+    c = end + 1;
+    if (c > book.chapters) { b++; c = 1; }
+  }
+  return result.join(' | ');
+}
+
+function updateProgress() {
+  const percent = Math.min((chaptersRead / totalChapters) * 100, 100).toFixed(1);
+  document.getElementById('progressBar').style.width = percent + '%';
+  document.getElementById('progressText').innerText = `${percent}% concluído – Dia ${day} de ${totalDays}`;
+  document.getElementById('reading').innerText = getTodayReading();
+}
+
+function updateExtraProgress() {
+  const completed = parseInt(localStorage.getItem('extraCompleted')) || 0;
+  const percent = Math.min((completed / 12) * 100, 100).toFixed(0);
+  document.getElementById('extraProgressBar').style.width = percent + '%';
+  document.getElementById('extraProgressText').innerText = `${percent}% concluído – ${completed} de 12 livros`;
+}
+
+// Eventos
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  if (day > totalDays) return;
+  let remaining = chaptersToday();
+  let steps = [];
+
+  while (remaining > 0 && bookIndex < books.length) {
+    steps.push({ bookIndex, chapterInBook });
+    chapterInBook++;
+    chaptersRead++;
+    remaining--;
+    if (chapterInBook > books[bookIndex].chapters) {
+      bookIndex++;
+      chapterInBook = 1;
+    }
+  }
+
+  localStorage.setItem('lastSteps', JSON.stringify(steps));
+  day++;
+
+  localStorage.setItem('chaptersRead', chaptersRead);
+  localStorage.setItem('day', day);
+  localStorage.setItem('bookIndex', bookIndex);
+  localStorage.setItem('chapterInBook', chapterInBook);
+
+  updateProgress();
+});
+
+document.getElementById('undoBtn').addEventListener('click', () => {
+  if (day <= 1 && chaptersRead <= 0) {
+    day = 1; chaptersRead = 0; bookIndex = 0; chapterInBook = 1;
+  } else {
+    const steps = JSON.parse(localStorage.getItem('lastSteps'));
+    if (steps && steps.length) {
+      steps.reverse().forEach(s => {
+        chaptersRead--;
+        bookIndex = s.bookIndex;
+        chapterInBook = s.chapterInBook;
+      });
+      day--;
+    }
+  }
+
+  localStorage.setItem('chaptersRead', chaptersRead);
+  localStorage.setItem('day', day);
+  localStorage.setItem('bookIndex', bookIndex);
+  localStorage.setItem('chapterInBook', chapterInBook);
+  localStorage.removeItem('lastSteps');
+
+  updateProgress();
+});
+
+document.getElementById('extraCompleteBtn').addEventListener('click', () => {
+  let completed = parseInt(localStorage.getItem('extraCompleted')) || 0;
+  if (completed < 12) completed++;
+  localStorage.setItem('extraCompleted', completed);
+  updateExtraProgress();
+});
+
+updateProgress();
+updateExtraProgress();
+</script>
+</body>
+</html>
